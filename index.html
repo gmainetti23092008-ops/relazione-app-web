@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tickest — Relazione Tecnica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0c0c0e;
+    --paper: #f8f7f4;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --muted: #71717a;
+    --border: #e4e4e7;
+    --code-bg: #18181b;
+    --code-text: #a5f3fc;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --surface: #ffffff;
+    --r: 1.5rem;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  /* ── COVER ────────────────────────────────────────────────── */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    background: var(--ink);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(79,70,229,.35) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 10% 80%, rgba(34,211,238,.12) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+    padding: 6rem 7rem 4rem;
+    gap: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.4);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 2rem;
+  }
+
+  .cover-label::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: rgba(255,255,255,.3);
+  }
+
+  .cover-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 7vw, 6rem);
+    line-height: 1;
+    letter-spacing: -.03em;
+  }
+
+  .cover-title span {
+    color: #818cf8;
+    font-style: italic;
+  }
+
+  .cover-subtitle {
+    font-size: .95rem;
+    color: rgba(255,255,255,.5);
+    margin-top: 1.5rem;
+    font-weight: 400;
+    max-width: 32ch;
+    line-height: 1.6;
+  }
+
+  .cover-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 2rem;
+    padding: .5rem 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .1em;
+    color: rgba(255,255,255,.6);
+  }
+
+  .cover-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:.5;transform:scale(.8)}
+  }
+
+  .cover-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem 7rem;
+    border-top: 1px solid rgba(255,255,255,.07);
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-footer p {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    color: rgba(255,255,255,.3);
+    letter-spacing: .1em;
+  }
+
+  .cover-version {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    color: #818cf8;
+    letter-spacing: .1em;
+  }
+
+  /* ── LAYOUT ───────────────────────────────────────────────── */
+  .doc {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 5rem 3rem;
+  }
+
+  /* ── TOC ──────────────────────────────────────────────────── */
+  .toc-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2rem;
+    padding: 3rem;
+    margin-bottom: 5rem;
+  }
+
+  .toc-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .toc-number {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    color: var(--accent);
+    letter-spacing: .2em;
+  }
+
+  .toc-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem 1rem;
+    border-radius: .75rem;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: .875rem;
+    font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+
+  .toc-item:hover {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .toc-item-n {
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    color: var(--accent);
+    min-width: 2ch;
+  }
+
+  /* ── SECTIONS ─────────────────────────────────────────────── */
+  .section {
+    margin-bottom: 5rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    color: var(--accent);
+    letter-spacing: .15em;
+    padding-top: .3rem;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+  }
+
+  .subsection {
+    margin-bottom: 2.5rem;
+  }
+
+  .subsection-title {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  .subsection-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  p { margin-bottom: 1rem; color: #3f3f46; }
+
+  /* ── COMPONENTS ───────────────────────────────────────────── */
+
+  /* Highlight box */
+  .highlight {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 .75rem .75rem 0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-size: .9rem;
+    color: #3730a3;
+  }
+
+  /* Code block */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 1rem;
+    padding: 1.75rem;
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: .78rem;
+    line-height: 1.7;
+  }
+
+  .code-block .comment { color: #52525b; }
+  .code-block .kw { color: #a78bfa; }
+  .code-block .str { color: #86efac; }
+  .code-block .cls { color: #67e8f9; }
+  .code-block .fn { color: #fde68a; }
+  .code-block .num { color: #f9a8d4; }
+  .code-block .dec { color: #6ee7b7; }
+
+  .code-label {
+    font-family: 'DM Mono', monospace;
+    font-size: .6rem;
+    letter-spacing: .15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: .75rem;
+  }
+
+  /* Entity card */
+  .entity-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+
+  .entity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    overflow: hidden;
+  }
+
+  .entity-card-head {
+    background: var(--ink);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .entity-card-head h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .entity-card-body { padding: .25rem 0; }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .5rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-size: .8rem;
+  }
+
+  .field-row:last-child { border-bottom: none; }
+
+  .field-name {
+    font-family: 'DM Mono', monospace;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .field-type {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    color: #818cf8;
+    background: var(--accent-light);
+    padding: .15rem .5rem;
+    border-radius: .4rem;
+  }
+
+  .field-pk { color: #f59e0b; }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .25rem .7rem;
+    border-radius: 2rem;
+    font-weight: 500;
+  }
+
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-amber { background: #fef9c3; color: #92400e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: #f4f4f5; color: #52525b; }
+
+  /* Route table */
+  .route-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .83rem;
+    margin: 1.5rem 0;
+  }
+
+  .route-table th {
+    text-align: left;
+    font-family: 'DM Mono', monospace;
+    font-size: .65rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: .75rem 1rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .route-table td {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .route-table tr:last-child td { border-bottom: none; }
+  .route-table tr:hover td { background: var(--accent-light); }
+
+  .method {
+    font-family: 'DM Mono', monospace;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: .2rem .55rem;
+    border-radius: .4rem;
+  }
+
+  .method-get { background: #dcfce7; color: #15803d; }
+  .method-post { background: var(--accent-light); color: var(--accent); }
+  .method-patch { background: #fef9c3; color: #92400e; }
+  .method-delete { background: #fee2e2; color: #991b1b; }
+
+  .endpoint {
+    font-family: 'DM Mono', monospace;
+    font-size: .75rem;
+    color: var(--ink);
+  }
+
+  /* Architecture diagram */
+  .arch-diagram {
+    background: var(--code-bg);
+    border-radius: 1.5rem;
+    padding: 2.5rem;
+    margin: 2rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: .75rem;
+    color: rgba(255,255,255,.7);
+  }
+
+  .arch-layer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .75rem 1.25rem;
+    border-radius: .75rem;
+    margin-bottom: .5rem;
+    border: 1px solid transparent;
+  }
+
+  .arch-layer.presentation { background: rgba(99,102,241,.15); border-color: rgba(99,102,241,.3); color: #a5b4fc; }
+  .arch-layer.application { background: rgba(34,211,238,.1); border-color: rgba(34,211,238,.2); color: #67e8f9; }
+  .arch-layer.domain { background: rgba(74,222,128,.1); border-color: rgba(74,222,128,.2); color: #86efac; }
+  .arch-layer.infra { background: rgba(251,191,36,.1); border-color: rgba(251,191,36,.2); color: #fde68a; }
+
+  .arch-arrow {
+    text-align: center;
+    color: rgba(255,255,255,.2);
+    font-size: 1rem;
+    margin: .25rem 0;
+  }
+
+  .arch-label {
+    font-size: .6rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    opacity: .5;
+    min-width: 7rem;
+  }
+
+  /* Flow steps */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.5rem 0;
+    position: relative;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.25rem;
+    position: relative;
+    padding-bottom: 1.5rem;
+  }
+
+  .flow-step:last-child { padding-bottom: 0; }
+
+  .flow-step::before {
+    content: '';
+    position: absolute;
+    left: 1.25rem;
+    top: 2.5rem;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .flow-step:last-child::before { display: none; }
+
+  .flow-num {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: .75rem;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  .flow-content { padding-top: .35rem; }
+  .flow-content h4 { font-weight: 700; font-size: .9rem; margin-bottom: .25rem; }
+  .flow-content p { font-size: .85rem; margin-bottom: 0; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: .25rem;
+  }
+
+  .stat-label {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Warning / note box */
+  .note-box {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 1rem;
+    margin: 1.5rem 0;
+    font-size: .875rem;
+  }
+
+  .note-box.warning { background: #fef9c3; border: 1px solid #fde047; color: #713f12; }
+  .note-box.info { background: var(--accent-light); border: 1px solid #c7d2fe; color: #3730a3; }
+  .note-box.success { background: #dcfce7; border: 1px solid #86efac; color: #14532d; }
+
+  .note-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: .1rem; }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 3rem 0;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: .6rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Print */
+  @media print {
+    body { background: #fff; }
+    .cover { min-height: auto; page-break-after: always; }
+    .doc { padding: 2rem; }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .cover-grid { grid-template-columns: 1fr; padding: 3rem 2rem 2rem; }
+    .cover-meta { align-items: flex-start; }
+    .cover-footer { padding: 1.5rem 2rem; flex-direction: column; gap: .5rem; }
+    .doc { padding: 2.5rem 1.5rem; }
+    .toc-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .entity-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ COVER ══════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-grid">
+    <div>
+      <p class="cover-label">Relazione Tecnica — v1.0</p>
+      <h1 class="cover-title">Tickest<span>.</span></h1>
+      <p class="cover-subtitle">Sistema di gestione ticket aziendali basato su Flask e PostgreSQL. Architettura modulare a Blueprint, con dashboard analitica e operazioni CRUD complete.</p>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-badge">
+        <span class="dot"></span>
+        Python · Flask · SQLAlchemy
+      </div>
+      <div class="cover-badge">PostgreSQL · Jinja2 · Tailwind</div>
+      <div class="cover-badge">Stack Web · MVC Pattern</div>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <p>DOCUMENTO TECNICO RISERVATO</p>
+    <p class="cover-version">TICKEST v1.0 — 2025</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ DOCUMENTO ══════════════════════════════ -->
+<div class="doc">
+
+  <!-- TOC -->
+  <div class="toc-section">
+    <div class="toc-header">
+      <div>
+        <p class="toc-number">INDICE DEI CONTENUTI</p>
+        <h2 class="toc-title">Sommario</h2>
+      </div>
+    </div>
+    <div class="toc-grid">
+      <a href="#s1" class="toc-item"><span class="toc-item-n">01</span> Introduzione e Scopo</a>
+      <a href="#s2" class="toc-item"><span class="toc-item-n">02</span> Panoramica del Sistema</a>
+      <a href="#s3" class="toc-item"><span class="toc-item-n">03</span> Architettura Tecnica</a>
+      <a href="#s4" class="toc-item"><span class="toc-item-n">04</span> Modello dei Dati</a>
+      <a href="#s5" class="toc-item"><span class="toc-item-n">05</span> Funzionalità e Logica Applicativa</a>
+      <a href="#s6" class="toc-item"><span class="toc-item-n">06</span> Routing e API</a>
+      <a href="#s7" class="toc-item"><span class="toc-item-n">07</span> Interfaccia Utente</a>
+      <a href="#s8" class="toc-item"><span class="toc-item-n">08</span> Sicurezza e Integrità dei Dati</a>
+      <a href="#s9" class="toc-item"><span class="toc-item-n">09</span> Deployment e Configurazione</a>
+      <a href="#s10" class="toc-item"><span class="toc-item-n">10</span> Estensioni Future</a>
+      <a href="#s11" class="toc-item"><span class="toc-item-n">11</span> Glossario</a>
+    </div>
+  </div>
+
+  <!-- ────────── SEZIONE 1 ────────── -->
+  <section class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Introduzione e Scopo</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">1.1 — Scopo del documento</h3>
+      <p>Questo documento descrive in modo tecnico e dettagliato l'architettura, il modello dei dati, i flussi applicativi e le scelte implementative del sistema <strong>Tickest</strong>, un'applicazione web per la gestione dei ticket aziendali realizzata con Flask e PostgreSQL.</p>
+      <p>La relazione è rivolta a sviluppatori, tecnici e docenti che intendono comprendere la struttura interna del progetto, le decisioni di design e le funzionalità offerte.</p>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">1.2 — Ambito dell'applicazione</h3>
+      <p>Tickest è uno strumento operativo per la gestione interna delle richieste di supporto tecnico aziendale. Il sistema consente di:</p>
+      <div class="highlight">
+        Creare, modificare ed eliminare ticket (richieste di supporto) — assegnare ogni ticket a un operatore specifico — monitorare lo stato di avanzamento (Aperto, In Corso, Chiuso) — visualizzare in una dashboard aggregata le statistiche operative — esportare i dati in formato CSV per reportistica esterna.
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">1.3 — Attori del sistema</h3>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val">👤</div>
+          <div class="stat-label">Cliente</div>
+          <p style="font-size:.78rem;margin-top:.5rem;color:var(--muted)">Soggetto che origina il ticket. Ha nome utente, settore e regione.</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">🛠</div>
+          <div class="stat-label">Operatore</div>
+          <p style="font-size:.78rem;margin-top:.5rem;color:var(--muted)">Tecnico assegnato alla risoluzione. Identificato con ID alfanumerico progressivo.</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">📋</div>
+          <div class="stat-label">Richiesta</div>
+          <p style="font-size:.78rem;margin-top:.5rem;color:var(--muted)">Ticket di supporto con tipologia, stato, date e referenze a cliente e operatore.</p>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">📊</div>
+          <div class="stat-label">Dashboard</div>
+          <p style="font-size:.78rem;margin-top:.5rem;color:var(--muted)">Pannello di controllo con statistiche aggregate e grafici in tempo reale.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 2 ────────── -->
+  <section class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Panoramica del Sistema</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">2.1 — Descrizione generale</h3>
+      <p>Tickest è una web application <strong>monolitica</strong> sviluppata in Python con il micro-framework <strong>Flask</strong>. Il sistema segue il pattern <strong>MVC</strong> (Model-View-Controller) con separazione netta tra modello dati (SQLAlchemy ORM), logica di routing (Blueprint) e presentazione (template Jinja2).</p>
+      <p>Il database relazionale utilizzato è <strong>PostgreSQL</strong>, scelto per la solidità transazionale, il supporto ai tipi nativi (boolean, timestamp with timezone) e la maturità nell'ecosistema Python tramite il driver <code>psycopg2</code>.</p>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">2.2 — Stack tecnologico</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;">Backend</p>
+          <div style="display:flex;flex-direction:column;gap:.5rem;font-size:.85rem;">
+            <div style="display:flex;justify-content:space-between;"><span>Python</span><span class="badge badge-blue">3.13</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Flask</span><span class="badge badge-blue">Web Framework</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>SQLAlchemy</span><span class="badge badge-blue">ORM</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Flask-SQLAlchemy</span><span class="badge badge-blue">Integrazione</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Jinja2</span><span class="badge badge-blue">Template Engine</span></div>
+          </div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;">Frontend & DB</p>
+          <div style="display:flex;flex-direction:column;gap:.5rem;font-size:.85rem;">
+            <div style="display:flex;justify-content:space-between;"><span>PostgreSQL</span><span class="badge badge-green">Database</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Tailwind CSS</span><span class="badge badge-green">Styling CDN</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Chart.js</span><span class="badge badge-green">Grafici</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Font Awesome</span><span class="badge badge-green">Icone</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>HTML5 / Vanilla JS</span><span class="badge badge-green">Client</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 3 ────────── -->
+  <section class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Architettura Tecnica</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">3.1 — Architettura a livelli (Layered)</h3>
+      <p>Il sistema implementa un'architettura a strati ben separati, in cui ogni livello ha responsabilità definite e dipende solo dal livello immediatamente sottostante:</p>
+
+      <div class="arch-diagram">
+        <div class="arch-layer presentation">
+          <span class="arch-label">Presentation</span>
+          <span>Templates Jinja2 + Tailwind CSS · Chart.js · Font Awesome · HTML5 Forms</span>
+        </div>
+        <div class="arch-arrow">▼</div>
+        <div class="arch-layer application">
+          <span class="arch-label">Application</span>
+          <span>Flask Blueprints · Route Handlers · Request/Response lifecycle · CSV Export</span>
+        </div>
+        <div class="arch-arrow">▼</div>
+        <div class="arch-layer domain">
+          <span class="arch-label">Domain</span>
+          <span>SQLAlchemy Models · Business logic (calcolo_id, validazione date, soft delete)</span>
+        </div>
+        <div class="arch-arrow">▼</div>
+        <div class="arch-layer infra">
+          <span class="arch-label">Infrastructure</span>
+          <span>PostgreSQL · psycopg2 driver · Flask-SQLAlchemy session management</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">3.2 — Struttura del progetto</h3>
+      <div class="code-block">
+        <div class="comment"># Struttura delle directory del progetto Tickest</div>
+        <br>
+        Uda_TicketUpdated/<br>
+        ├── <span class="cls">app.py</span>                    <span class="comment"># Entry point, configurazione Flask, Blueprint registration</span><br>
+        ├── <span class="cls">models.py</span>                 <span class="comment"># ORM Models: Richieste, Operatori, Clienti + calcolo_id()</span><br>
+        │<br>
+        ├── routes/                    <span class="comment"># Layer applicativo — Flask Blueprints</span><br>
+        │   ├── <span class="fn">richieste_routes.py</span>   <span class="comment"># CRUD ticket + toggle_status + export CSV</span><br>
+        │   ├── <span class="fn">operatori_routes.py</span>   <span class="comment"># CRUD operatori + export CSV</span><br>
+        │   └── <span class="fn">clienti_routes.py</span>     <span class="comment"># CRUD clienti + export CSV</span><br>
+        │<br>
+        ├── templates/                 <span class="comment"># Layer presentazione — Jinja2</span><br>
+        │   ├── <span class="str">index.html</span>            <span class="comment"># Dashboard principale con grafici</span><br>
+        │   ├── richieste/<br>
+        │   │   ├── <span class="str">list.html</span>         <span class="comment"># Lista paginata ticket</span><br>
+        │   │   ├── <span class="str">add.html</span>          <span class="comment"># Form inserimento</span><br>
+        │   │   ├── <span class="str">edit.html</span>         <span class="comment"># Form modifica</span><br>
+        │   │   └── <span class="str">delete.html</span>       <span class="comment"># Conferma cancellazione</span><br>
+        │   ├── operatori/             <span class="comment"># (identica struttura)</span><br>
+        │   └── clienti/               <span class="comment"># (identica struttura)</span><br>
+        │<br>
+        └── static/img/               <span class="comment"># Asset statici</span>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">3.3 — Pattern architetturali adottati</h3>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">MVC</div>
+          <div class="flow-content">
+            <h4>Model-View-Controller</h4>
+            <p>I modelli SQLAlchemy in <code>models.py</code> rappresentano il layer M; i template Jinja2 il layer V; i Blueprint con i route handler il layer C.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">BP</div>
+          <div class="flow-content">
+            <h4>Blueprint Pattern (Flask)</h4>
+            <p>Ogni dominio funzionale (richieste, clienti, operatori) è incapsulato in un Blueprint registrato in <code>app.py</code> con un prefisso URL dedicato. Favorisce separazione delle responsabilità e scalabilità modulare.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">ORM</div>
+          <div class="flow-content">
+            <h4>Repository via ORM (SQLAlchemy)</h4>
+            <p>L'accesso al database è mediato interamente dall'ORM SQLAlchemy. I route handler operano su oggetti Python e non su SQL raw, garantendo astrazione, sicurezza contro SQL injection e portabilità.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">SD</div>
+          <div class="flow-content">
+            <h4>Soft Delete Pattern</h4>
+            <p>Nessuna entità viene fisicamente rimossa dal database. Il campo booleano <code>annullato</code> funge da flag logico: tutte le query filtrano con <code>annullato == False</code>, preservando la storia operativa e la tracciabilità.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">3.4 — Flusso di una richiesta HTTP</h3>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-content">
+            <h4>Browser → Flask WSGI Server</h4>
+            <p>Il browser invia una richiesta HTTP (GET/POST). Flask riceve la richiesta tramite il server WSGI (Werkzeug in development mode).</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-content">
+            <h4>URL Dispatcher → Blueprint</h4>
+            <p>Flask esegue il matching dell'URL con il proprio sistema di routing e delega al Blueprint corretto (es. <code>/richieste/list</code> → <code>richieste_bp</code>).</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-content">
+            <h4>Route Handler → SQLAlchemy → PostgreSQL</h4>
+            <p>La view function esegue query tramite ORM. SQLAlchemy genera il SQL corrispondente e lo invia a PostgreSQL tramite connessione gestita dal connection pool.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-content">
+            <h4>Risultati → Jinja2 → HTML Response</h4>
+            <p>I dati vengono passati al template Jinja2 che produce l'HTML finale. Flask restituisce la risposta HTTP al browser con status code appropriato.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 4 ────────── -->
+  <section class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Modello dei Dati</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">4.1 — Entità principali</h3>
+      <div class="entity-grid">
+
+        <!-- Richieste -->
+        <div class="entity-card">
+          <div class="entity-card-head">
+            <h4>Richieste</h4>
+            <span style="font-family:'DM Mono',monospace;font-size:.65rem;opacity:.5;">__tablename__ = 'richieste'</span>
+          </div>
+          <div class="entity-card-body">
+            <div class="field-row"><span class="field-name field-pk">⭑ id</span><span class="field-type">String(10)</span></div>
+            <div class="field-row"><span class="field-name">id_cliente</span><span class="field-type">Integer · FK</span></div>
+            <div class="field-row"><span class="field-name">id_operatore</span><span class="field-type">String(5) · FK?</span></div>
+            <div class="field-row"><span class="field-name">tipologia</span><span class="field-type">String(50)</span></div>
+            <div class="field-row"><span class="field-name">titolo</span><span class="field-type">String(200)</span></div>
+            <div class="field-row"><span class="field-name">descrizione</span><span class="field-type">Text</span></div>
+            <div class="field-row"><span class="field-name">stato_lavoro</span><span class="field-type">String(20)</span></div>
+            <div class="field-row"><span class="field-name">data_richiesta</span><span class="field-type">DateTime tz</span></div>
+            <div class="field-row"><span class="field-name">data_chiusura</span><span class="field-type">DateTime tz?</span></div>
+            <div class="field-row"><span class="field-name">annullato</span><span class="field-type">Boolean</span></div>
+          </div>
+        </div>
+
+        <!-- Clienti -->
+        <div class="entity-card">
+          <div class="entity-card-head">
+            <h4>Clienti</h4>
+            <span style="font-family:'DM Mono',monospace;font-size:.65rem;opacity:.5;">__tablename__ = 'clienti'</span>
+          </div>
+          <div class="entity-card-body">
+            <div class="field-row"><span class="field-name field-pk">⭑ id</span><span class="field-type">Integer · AI</span></div>
+            <div class="field-row"><span class="field-name">nome</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">cognome</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">settore</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">regione</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">indirizzo</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">email</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">telefono</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">nome_utente</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">richieste</span><span class="field-type">Integer?</span></div>
+            <div class="field-row"><span class="field-name">annullato</span><span class="field-type">Boolean</span></div>
+          </div>
+        </div>
+
+        <!-- Operatori -->
+        <div class="entity-card">
+          <div class="entity-card-head">
+            <h4>Operatori</h4>
+            <span style="font-family:'DM Mono',monospace;font-size:.65rem;opacity:.5;">__tablename__ = 'operatori'</span>
+          </div>
+          <div class="entity-card-body">
+            <div class="field-row"><span class="field-name field-pk">⭑ id</span><span class="field-type">String(5)</span></div>
+            <div class="field-row"><span class="field-name">nome</span><span class="field-type">String(50)</span></div>
+            <div class="field-row"><span class="field-name">cognome</span><span class="field-type">String(100)</span></div>
+            <div class="field-row"><span class="field-name">data_assunzione</span><span class="field-type">Date</span></div>
+            <div class="field-row"><span class="field-name">annullato</span><span class="field-type">Boolean</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">4.2 — Relazioni tra entità</h3>
+      <p>Le relazioni sono implementate tramite chiavi esterne a livello di dati (senza constraint espliciti nel codice ORM, ma rispettate dalla logica applicativa):</p>
+      <div class="arch-diagram" style="font-size:.8rem;">
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;text-align:center;">
+          <div style="background:rgba(99,102,241,.15);border:1px solid rgba(99,102,241,.3);border-radius:.75rem;padding:1rem;color:#a5b4fc;">
+            <strong>Clienti</strong><br>
+            <span style="font-size:.65rem;opacity:.6;">id (Integer PK)</span>
+          </div>
+          <div style="color:rgba(255,255,255,.3);font-size:1.2rem;">—1:N→</div>
+          <div style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);border-radius:.75rem;padding:1rem;color:#86efac;">
+            <strong>Richieste</strong><br>
+            <span style="font-size:.65rem;opacity:.6;">id_cliente (Integer FK)</span>
+          </div>
+        </div>
+        <div style="margin:1.5rem 0;height:1px;background:rgba(255,255,255,.07);"></div>
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;text-align:center;">
+          <div style="background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.2);border-radius:.75rem;padding:1rem;color:#fde68a;">
+            <strong>Operatori</strong><br>
+            <span style="font-size:.65rem;opacity:.6;">id (String(5) PK)</span>
+          </div>
+          <div style="color:rgba(255,255,255,.3);font-size:1.2rem;">—0:N→</div>
+          <div style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.2);border-radius:.75rem;padding:1rem;color:#86efac;">
+            <strong>Richieste</strong><br>
+            <span style="font-size:.65rem;opacity:.6;">id_operatore (String FK, nullable)</span>
+          </div>
+        </div>
+      </div>
+      <div class="note-box info">
+        <span class="note-icon">ℹ</span>
+        <div>Il campo <code>id_operatore</code> in Richieste è <strong>nullable</strong>: un ticket può esistere senza essere ancora assegnato a un operatore (stato "Aperto" senza responsabile). L'assegnazione è opzionale al momento della creazione e può avvenire in fase di modifica.</div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">4.3 — Generazione ID alfanumerici</h3>
+      <p>Il sistema gestisce manualmente la generazione degli ID per le entità che non usano l'auto-increment nativo di PostgreSQL (Richieste e Operatori). La funzione <code>calcolo_id()</code> in <code>models.py</code> implementa questa logica:</p>
+      <div class="code-label">models.py — calcolo_id()</div>
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">calcolo_id</span>(codice):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Esempio: "T00042" → prefisso="T0", suffisso="0042"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;prefisso = codice[:<span class="num">2</span>]          <span class="comment"># "T0" o "OP"</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;suffisso = codice[<span class="num">2</span>:]          <span class="comment"># parte numerica come stringa</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;lunghezza = <span class="fn">len</span>(suffisso)     <span class="comment"># mantiene il padding originale</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;nuovo = <span class="fn">str</span>(<span class="fn">int</span>(suffisso) + <span class="num">1</span>) <span class="comment"># incremento intero</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> prefisso + nuovo.<span class="fn">zfill</span>(lunghezza)  <span class="comment"># zero-padding: "T00043"</span>
+      </div>
+      <div class="note-box warning">
+        <span class="note-icon">⚠</span>
+        <div><strong>Race condition potenziale:</strong> in un contesto multi-utente con richieste concorrenti, la query <code>order_by(id.desc()).first()</code> + <code>calcolo_id()</code> non è atomica. In produzione, questo va sostituito con una sequence PostgreSQL o un lock a livello di transazione.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 5 ────────── -->
+  <section class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Funzionalità e Logica Applicativa</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">5.1 — Gestione del ciclo di vita dei ticket</h3>
+      <p>Ogni ticket (Richiesta) attraversa un ciclo di vita definito dal campo <code>stato_lavoro</code>:</p>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:1.5rem 0;">
+        <div class="badge badge-amber">● Aperto</div>
+        <span style="color:var(--muted);">→</span>
+        <div class="badge badge-blue">● In Corso</div>
+        <span style="color:var(--muted);">→</span>
+        <div class="badge badge-green">● Chiuso</div>
+        <span style="color:var(--muted);font-size:.8rem;">&nbsp;(reversibile via toggle)</span>
+      </div>
+      <p>Il route <code>/toggle_status/&lt;id&gt;</code> implementa una transizione bidirezionale: se il ticket è <em>Chiuso</em>, viene riportato a <em>In Corso</em> con reset della <code>data_chiusura</code>; negli altri casi viene chiuso con <code>data_chiusura = func.now()</code>.</p>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">5.2 — Validazione delle date</h3>
+      <p>La logica di validazione temporale è implementata in <code>add_richiesta()</code> e <code>edit_richiesta()</code>:</p>
+      <div class="code-label">richieste_routes.py — validazione data chiusura</div>
+      <div class="code-block">
+<span class="comment"># Parsing data apertura da input HTML datetime-local</span><br>
+data_obj = datetime.<span class="fn">strptime</span>(data_ap_str, <span class="str">'%Y-%m-%dT%H:%M'</span>) <span class="kw">if</span> data_ap_str <span class="kw">else</span> datetime.<span class="fn">now</span>()<br>
+<br>
+<span class="kw">if</span> stato_lavoro == <span class="str">'Chiuso'</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> data_ch_str:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data_chiusura_obj = datetime.<span class="fn">strptime</span>(data_ch_str, <span class="str">'%Y-%m-%dT%H:%M'</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment"># Invariante temporale: chiusura >= apertura</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> data_chiusura_obj &lt; data_obj:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">flash</span>(<span class="str">"Errore: La data di chiusura non può essere precedente all'apertura!"</span>, <span class="str">"error"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="fn">redirect</span>(<span class="fn">url_for</span>(<span class="str">'richieste.add_richiesta'</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;data_chiusura_obj = datetime.<span class="fn">now</span>()  <span class="comment"># fallback automatico</span><br>
+<span class="kw">else</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data_chiusura_obj = <span class="kw">None</span>  <span class="comment"># ticket non chiuso → data_chiusura = NULL</span>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">5.3 — Dashboard e aggregazioni</h3>
+      <p>La route <code>/</code> in <code>app.py</code> calcola in tempo reale le statistiche aggregate dal database e le passa al template per la visualizzazione:</p>
+      <div class="code-label">app.py — calcolo statistiche dashboard</div>
+      <div class="code-block">
+<span class="comment"># Conteggi per stato</span><br>
+chiusi = <span class="cls">Richieste</span>.query.<span class="fn">filter_by</span>(stato_lavoro=<span class="str">'Chiuso'</span>).<span class="fn">count</span>()<br>
+aperti = <span class="cls">Richieste</span>.query.<span class="fn">filter_by</span>(stato_lavoro=<span class="str">'Aperto'</span>).<span class="fn">count</span>()<br>
+in_corso = <span class="cls">Richieste</span>.query.<span class="fn">filter_by</span>(stato_lavoro=<span class="str">'In Corso'</span>).<span class="fn">count</span>()<br>
+<br>
+<span class="comment"># Distribuzione per tipologia (case-insensitive LIKE)</span><br>
+hw_count = <span class="cls">Richieste</span>.query.<span class="fn">filter</span>(<span class="cls">Richieste</span>.tipologia.<span class="fn">ilike</span>(<span class="str">'%Hardware%'</span>)).<span class="fn">count</span>()<br>
+sw_count = <span class="cls">Richieste</span>.query.<span class="fn">filter</span>(<span class="cls">Richieste</span>.tipologia.<span class="fn">ilike</span>(<span class="str">'%Software%'</span>)).<span class="fn">count</span>()<br>
+rete_count = totale_ticket - (hw_count + sw_count)  <span class="comment"># "residuale"</span><br>
+<br>
+<span class="comment"># Percentuale completamento</span><br>
+percentuale = <span class="fn">round</span>((chiusi / totale_ticket * <span class="num">100</span>), <span class="num">1</span>) <span class="kw">if</span> totale_ticket > <span class="num">0</span> <span class="kw">else</span> <span class="num">0</span>
+      </div>
+
+      <p>I dati sono poi visualizzati tramite due grafici Chart.js:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;">
+        <div class="note-box info" style="margin:0;">
+          <span class="note-icon">📊</span>
+          <div><strong>Bar Chart</strong> — Distribuzione per stato lavorazione: Aperti, In Corso, Chiusi, Annullati</div>
+        </div>
+        <div class="note-box success" style="margin:0;">
+          <span class="note-icon">🥧</span>
+          <div><strong>Doughnut Chart</strong> — Distribuzione per tipologia: Hardware, Software, Rete/Altro</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">5.4 — Paginazione</h3>
+      <p>Tutte le liste (richieste, clienti, operatori) implementano paginazione server-side con <strong>10 record per pagina</strong>. Richieste usa il metodo nativo di Flask-SQLAlchemy <code>.paginate()</code>; clienti e operatori usano <code>.limit()</code> e <code>.offset()</code> manuali, con calcolo esplicito delle pagine totali.</p>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">5.5 — Esportazione CSV</h3>
+      <p>Ogni entità espone un endpoint <code>/export</code> che restituisce un file CSV scaricabile tramite <code>flask.Response</code> con generatore Python (streaming efficiente, senza caricare tutto in memoria):</p>
+      <div class="code-label">Pattern export CSV (streaming generator)</div>
+      <div class="code-block">
+<span class="kw">def</span> <span class="fn">generate</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">yield</span> <span class="str">'ID,Titolo,Tipologia,Stato,Data Richiesta,Data Chiusura\n'</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> r <span class="kw">in</span> richieste:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">yield</span> <span class="str">f'{r.id},{r.titolo},{r.tipologia},{r.stato_lavoro},...\n'</span><br>
+<br>
+<span class="kw">return</span> <span class="cls">Response</span>(<span class="fn">generate</span>(), mimetype=<span class="str">'text/csv'</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;headers={<span class="str">"Content-Disposition"</span>: <span class="str">"attachment; filename=richieste.csv"</span>})
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 6 ────────── -->
+  <section class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Routing e API</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">6.1 — Mappa completa degli endpoint</h3>
+
+      <p style="margin-bottom:.75rem;font-weight:600;">Blueprint: Richieste · prefisso <code>/richieste</code></p>
+      <table class="route-table">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Funzione</th>
+            <th>Descrizione</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/richieste/list</span></td>
+            <td><code>list_Richieste()</code></td>
+            <td>Lista paginata dei ticket attivi con JOIN su Clienti e Operatori</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/richieste/add</span></td>
+            <td><code>add_richiesta()</code></td>
+            <td>Mostra form inserimento nuovo ticket</td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/richieste/add</span></td>
+            <td><code>add_richiesta()</code></td>
+            <td>Crea nuovo ticket con validazione date e auto-generazione ID</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/richieste/edit/&lt;id&gt;</span></td>
+            <td><code>edit_richiesta()</code></td>
+            <td>Mostra form modifica ticket esistente</td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/richieste/edit/&lt;id&gt;</span></td>
+            <td><code>edit_richiesta()</code></td>
+            <td>Aggiorna ticket con validazione invariante temporale</td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/richieste/delete/&lt;id&gt;</span></td>
+            <td><code>delete_richieste()</code></td>
+            <td>Soft delete: imposta <code>annullato=True</code></td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/richieste/toggle_status/&lt;id&gt;</span></td>
+            <td><code>toggle_status()</code></td>
+            <td>Inverte stato Chiuso↔In Corso con gestione automatica data_chiusura</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/richieste/export</span></td>
+            <td><code>export_richieste()</code></td>
+            <td>Scarica CSV streaming di tutti i ticket non annullati</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-bottom:.75rem;font-weight:600;margin-top:2rem;">Blueprint: Clienti · prefisso <code>/clienti</code></p>
+      <table class="route-table">
+        <thead>
+          <tr><th>Method</th><th>Endpoint</th><th>Funzione</th><th>Descrizione</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/clienti/list</span></td>
+            <td><code>list_Clienti()</code></td>
+            <td>Lista paginata con offset manuale</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span> <span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/clienti/add</span></td>
+            <td><code>add_cliente()</code></td>
+            <td>Form e creazione cliente con composizione automatica telefono (prefisso + numero)</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span> <span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/clienti/edit/&lt;id&gt;</span></td>
+            <td><code>edit_cliente()</code></td>
+            <td>Modifica dati cliente</td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/clienti/delete/&lt;id&gt;</span></td>
+            <td><code>delete_clienti()</code></td>
+            <td>Soft delete</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/clienti/export</span></td>
+            <td><code>export_clienti()</code></td>
+            <td>Esportazione CSV clienti</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-bottom:.75rem;font-weight:600;margin-top:2rem;">Blueprint: Operatori · prefisso <code>/operatori</code></p>
+      <table class="route-table">
+        <thead>
+          <tr><th>Method</th><th>Endpoint</th><th>Funzione</th><th>Descrizione</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/operatori/list</span></td>
+            <td><code>list_Operatori()</code></td>
+            <td>Lista con ordinamento intelligente per lunghezza ID (OP2 < OP10)</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span> <span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/operatori/add</span></td>
+            <td><code>add_operatore()</code></td>
+            <td>Creazione operatore con ID alfanumerico auto-incrementale</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span> <span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/operatori/edit/&lt;id&gt;</span></td>
+            <td><code>edit_operatore()</code></td>
+            <td>Modifica dati operatore</td>
+          </tr>
+          <tr>
+            <td><span class="method method-post">POST</span></td>
+            <td><span class="endpoint">/operatori/delete/&lt;id&gt;</span></td>
+            <td><code>delete_operatori()</code></td>
+            <td>Soft delete</td>
+          </tr>
+          <tr>
+            <td><span class="method method-get">GET</span></td>
+            <td><span class="endpoint">/operatori/export</span></td>
+            <td><code>export_operatori()</code></td>
+            <td>Esportazione CSV operatori</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">6.2 — Registrazione Blueprint in app.py</h3>
+      <div class="code-label">app.py — configurazione e registrazione</div>
+      <div class="code-block">
+<span class="kw">from</span> flask <span class="kw">import</span> <span class="cls">Flask</span>, render_template<br>
+<span class="kw">from</span> flask_sqlalchemy <span class="kw">import</span> <span class="cls">SQLAlchemy</span><br>
+<span class="kw">from</span> routes.richieste_routes <span class="kw">import</span> richieste_bp<br>
+<span class="kw">from</span> routes.operatori_routes <span class="kw">import</span> operatori_bp<br>
+<span class="kw">from</span> routes.clienti_routes <span class="kw">import</span> clienti_bp<br>
+<br>
+app = <span class="cls">Flask</span>(__name__)<br>
+app.config[<span class="str">'SQLALCHEMY_DATABASE_URI'</span>] = <span class="str">'postgresql://postgres:a@localhost/UdaTicket'</span><br>
+app.config[<span class="str">'SQLALCHEMY_TRACK_MODIFICATIONS'</span>] = <span class="kw">False</span><br>
+<br>
+<span class="comment"># Registrazione dei tre Blueprint con prefissi URL dedicati</span><br>
+app.<span class="fn">register_blueprint</span>(richieste_bp, url_prefix=<span class="str">'/richieste'</span>)<br>
+app.<span class="fn">register_blueprint</span>(operatori_bp, url_prefix=<span class="str">'/operatori'</span>)<br>
+app.<span class="fn">register_blueprint</span>(clienti_bp, url_prefix=<span class="str">'/clienti'</span>)
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 7 ────────── -->
+  <section class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">Interfaccia Utente</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">7.1 — Design system adottato</h3>
+      <p>L'interfaccia usa <strong>Tailwind CSS</strong> via CDN con un design system custom basato su card con border-radius aggressivi (fino a <code>rounded-[2.5rem]</code>), palette cromatica indigo/slate, e tipografia sans-serif a peso variabile.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem;margin:1.5rem 0;">
+        <div style="text-align:center;">
+          <div style="height:3rem;background:#4f46e5;border-radius:.75rem;margin-bottom:.5rem;"></div>
+          <code style="font-size:.65rem;">indigo-600</code><br>
+          <span style="font-size:.65rem;color:var(--muted);">Primary</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="height:3rem;background:#eef2ff;border-radius:.75rem;margin-bottom:.5rem;border:1px solid #e0e7ff;"></div>
+          <code style="font-size:.65rem;">indigo-50</code><br>
+          <span style="font-size:.65rem;color:var(--muted);">Surface</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="height:3rem;background:#0f172a;border-radius:.75rem;margin-bottom:.5rem;"></div>
+          <code style="font-size:.65rem;">slate-900</code><br>
+          <span style="font-size:.65rem;color:var(--muted);">Dark panel</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="height:3rem;background:#f8fafc;border-radius:.75rem;margin-bottom:.5rem;border:1px solid #e2e8f0;"></div>
+          <code style="font-size:.65rem;">gray-50</code><br>
+          <span style="font-size:.65rem;color:var(--muted);">Background</span>
+        </div>
+        <div style="text-align:center;">
+          <div style="height:3rem;background:#f59e0b;border-radius:.75rem;margin-bottom:.5rem;"></div>
+          <code style="font-size:.65rem;">amber-400</code><br>
+          <span style="font-size:.65rem;color:var(--muted);">Warning</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">7.2 — Componenti principali</h3>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-weight:700;margin-bottom:.5rem;">Navigazione sidebar</p>
+          <p style="font-size:.83rem;color:var(--muted);margin:0;">Nav laterale fissa su desktop (width 72), bottom bar su mobile. Link: Dashboard, Ticket, Clienti, Operatori. Active state con bg-indigo-50 e testo indigo-600.</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-weight:700;margin-bottom:.5rem;">KPI Cards (4 metriche)</p>
+          <p style="font-size:.83rem;color:var(--muted);margin:0;">Clienti totali, Operatori totali, Ticket totali, Percentuale completamento (in evidenza con bg-indigo-600). Border-radius 2rem, shadow-sm.</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-weight:700;margin-bottom:.5rem;">Grafico a Barre (Chart.js)</p>
+          <p style="font-size:.83rem;color:var(--muted);margin:0;">Visualizzazione stati ticket. Tooltip personalizzato con stile Tickest (bianco, bordo indigo, no freccia, no colore campione). Canvas 2D.</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+          <p style="font-weight:700;margin-bottom:.5rem;">Grafico Doughnut (Chart.js)</p>
+          <p style="font-size:.83rem;color:var(--muted);margin:0;">Distribuzione per tipologia Hardware/Software/Rete. Progress bar testuali nel pannello dark per l'analisi percentuale.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">7.3 — Responsive design</h3>
+      <p>Il layout è <strong>mobile-first</strong> con breakpoint Tailwind <code>md:</code>. Su schermi piccoli la sidebar si sposta in bottom navigation; le card KPI passano da 4 colonne a 2; la main content occupa full-width. La classe <code>.no-scrollbar</code> nasconde la scrollbar nativa per un look più pulito.</p>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 8 ────────── -->
+  <section class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2 class="section-title">Sicurezza e Integrità dei Dati</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">8.1 — Protezioni implementate</h3>
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-num" style="background:#15803d;">✓</div>
+          <div class="flow-content">
+            <h4>SQL Injection Prevention</h4>
+            <p>L'intero accesso al database avviene tramite SQLAlchemy ORM con parametri bindati automaticamente. Non è presente SQL raw nel codice, eliminando il vettore di SQL injection.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:#15803d;">✓</div>
+          <div class="flow-content">
+            <h4>Soft Delete (integrità referenziale)</h4>
+            <p>I record non vengono mai cancellati fisicamente. Questo previene inconsistenze referenziali e conserva la storia operativa, fondamentale per audit e reportistica.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:#15803d;">✓</div>
+          <div class="flow-content">
+            <h4>Validazione invariante temporale</h4>
+            <p>Il sistema verifica che <code>data_chiusura ≥ data_richiesta</code> sia su add che su edit, restituendo un flash error e bloccando il salvataggio in caso di violazione.</p>
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num" style="background:#15803d;">✓</div>
+          <div class="flow-content">
+            <h4>404 automatico via get_or_404()</h4>
+            <p>Tutti i route con ID parametrici usano <code>query.get_or_404(id)</code>, che restituisce automaticamente HTTP 404 se la risorsa non esiste, evitando eccezioni non gestite.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">8.2 — Aree di miglioramento</h3>
+      <div class="note-box warning">
+        <span class="note-icon">⚠</span>
+        <div>
+          <strong>Assenza di autenticazione:</strong> Il sistema non implementa alcun meccanismo di login o controllo degli accessi. In un contesto produttivo è necessario aggiungere autenticazione (Flask-Login, JWT) e RBAC (admin/operatore/cliente).<br><br>
+          <strong>Credenziali hardcoded:</strong> La stringa di connessione al database in <code>app.py</code> contiene credenziali in chiaro. In produzione vanno esternalizzate tramite variabili d'ambiente o sistemi di secrets management.<br><br>
+          <strong>CSRF protection:</strong> I form POST non utilizzano token CSRF (Flask-WTF). In un deployment pubblico questo rappresenta una vulnerabilità.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 9 ────────── -->
+  <section class="section" id="s9">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2 class="section-title">Deployment e Configurazione</h2>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">9.1 — Requisiti di sistema</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:1.5rem 0;">
+        <div class="stat-card">
+          <div class="stat-val" style="font-size:1.2rem;">Python</div>
+          <div class="stat-label">≥ 3.10</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="font-size:1.2rem;">PostgreSQL</div>
+          <div class="stat-label">≥ 12</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="font-size:1.2rem;">pip packages</div>
+          <div class="stat-label">Flask · SQLAlchemy · psycopg2</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">9.2 — Configurazione e avvio</h3>
+      <div class="code-label">Setup ambiente e avvio development server</div>
+      <div class="code-block">
+<span class="comment"># 1. Crea e attiva virtual environment</span><br>
+python -m venv venv<br>
+source venv/bin/activate  <span class="comment"># Linux/macOS</span><br>
+venv\Scripts\activate     <span class="comment"># Windows</span><br>
+<br>
+<span class="comment"># 2. Installa dipendenze</span><br>
+pip install flask flask-sqlalchemy psycopg2-binary<br>
+<br>
+<span class="comment"># 3. Crea database PostgreSQL</span><br>
+createdb UdaTicket<br>
+<br>
+<span class="comment"># 4. Configura la stringa di connessione in app.py</span><br>
+<span class="comment">#    'postgresql://&lt;user&gt;:&lt;password&gt;@&lt;host&gt;/UdaTicket'</span><br>
+<br>
+<span class="comment"># 5. Crea le tabelle (shell Python)</span><br>
+python -c <span class="str">"from app import app, db; app.app_context().push(); db.create_all()"</span><br>
+<br>
+<span class="comment"># 6. Avvia server di sviluppo</span><br>
+python app.py  <span class="comment"># → http://127.0.0.1:5000</span>
+      </div>
+    </div>
+
+    <div class="subsection">
+      <h3 class="subsection-title">9.3 — Struttura database PostgreSQL</h3>
+      <div class="code-label">DDL generato da SQLAlchemy (equivalente)</div>
+      <div class="code-block">
+<span class="kw">CREATE TABLE</span> clienti (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id          <span class="cls">SERIAL PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;nome        <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cognome     <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;settore     <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;regione     <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;indirizzo   <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;email       <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;telefono    <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;nome_utente <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;richieste   <span class="cls">INTEGER</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;annullato   <span class="cls">BOOLEAN</span><br>
+);<br>
+<br>
+<span class="kw">CREATE TABLE</span> operatori (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id              <span class="cls">VARCHAR(5) PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;nome            <span class="cls">VARCHAR(50) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;cognome         <span class="cls">VARCHAR(100) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data_assunzione <span class="cls">DATE NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;annullato       <span class="cls">BOOLEAN</span><br>
+);<br>
+<br>
+<span class="kw">CREATE TABLE</span> richieste (<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id              <span class="cls">VARCHAR(10) PRIMARY KEY</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id_cliente      <span class="cls">INTEGER NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;tipologia       <span class="cls">VARCHAR(50) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;titolo          <span class="cls">VARCHAR(200) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;descrizione     <span class="cls">TEXT NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data_richiesta  <span class="cls">TIMESTAMPTZ DEFAULT NOW()</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;id_operatore    <span class="cls">VARCHAR(5)</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;stato_lavoro    <span class="cls">VARCHAR(20) NOT NULL</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;data_chiusura   <span class="cls">TIMESTAMPTZ</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;annullato       <span class="cls">BOOLEAN</span><br>
+);
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 10 ────────── -->
+  <section class="section" id="s10">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2 class="section-title">Estensioni Future</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">Autenticazione</p>
+        <p style="font-size:.85rem;margin:0;">Integrazione Flask-Login con RBAC per differenziare le viste e i permessi di Admin, Operatore e Cliente. Hashing password con bcrypt.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">SLA & Priorità</p>
+        <p style="font-size:.85rem;margin:0;">Campo priorità (Bassa/Media/Alta/Critica) e timer SLA configurabili per categoria. Alert automatici alla scadenza con notifiche email.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">Commenti & Allegati</p>
+        <p style="font-size:.85rem;margin:0;">Thread di commenti per ticket con flag visibilità cliente. Upload allegati (log, screenshot) con storage su filesystem o S3.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">REST API</p>
+        <p style="font-size:.85rem;margin:0;">Esposizione degli endpoint come API REST con JSON response, versioning via URL (<code>/api/v1/</code>), autenticazione JWT e documentazione OpenAPI.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">Multi-tenant</p>
+        <p style="font-size:.85rem;margin:0;">Aggiunta entità Azienda con isolamento dei dati per tenant. Piano servizio e configurazione SLA per-azienda.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:1.25rem;padding:1.5rem;">
+        <p style="font-family:'DM Mono',monospace;font-size:.65rem;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:.75rem;">AI Classification</p>
+        <p style="font-size:.85rem;margin:0;">Classificazione automatica della tipologia ticket tramite NLP. Suggerimento operatore in base allo storico. Dashboard predittiva sulle tendenze.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────────── SEZIONE 11 ────────── -->
+  <section class="section" id="s11">
+    <div class="section-header">
+      <span class="section-num">11</span>
+      <h2 class="section-title">Glossario</h2>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin:1.5rem 0;">
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">Blueprint</span>
+        <span style="font-size:.83rem;color:var(--muted);">Componente Flask per raggruppare route, template e risorse in moduli indipendenti e riusabili.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">ORM</span>
+        <span style="font-size:.83rem;color:var(--muted);">Object-Relational Mapping. Astrazione che mappa classi Python a tabelle SQL, eliminando SQL raw.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">Soft Delete</span>
+        <span style="font-size:.83rem;color:var(--muted);">Eliminazione logica tramite flag booleano, senza cancellazione fisica del record dal database.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">Jinja2</span>
+        <span style="font-size:.83rem;color:var(--muted);">Template engine di Flask che permette di iniettare dati Python nell'HTML con sintassi <code>{{ }}</code> e <code>{% %}</code>.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">Ticket</span>
+        <span style="font-size:.83rem;color:var(--muted);">Richiesta di supporto tecnico aziendale, equivalente all'entità Richiesta nel modello dati.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">RBAC</span>
+        <span style="font-size:.83rem;color:var(--muted);">Role-Based Access Control. Controllo degli accessi basato su ruoli utente (Admin, Operatore, Cliente).</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">SLA</span>
+        <span style="font-size:.83rem;color:var(--muted);">Service Level Agreement. Accordo che definisce i tempi massimi di risoluzione per ogni livello di priorità.</span>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-start;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:1rem;">
+        <span style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--accent);font-weight:600;min-width:5rem;">CSRF</span>
+        <span style="font-size:.83rem;color:var(--muted);">Cross-Site Request Forgery. Attacco che sfrutta la sessione autenticata di un utente per eseguire azioni indesiderate.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="divider">Fine documento</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:2rem 0;border-top:1px solid var(--border);">
+    <div>
+      <p style="font-family:'DM Serif Display',serif;font-size:1.2rem;margin-bottom:.25rem;">Tickest</p>
+      <p style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin:0;">DOCUMENTO TECNICO — v1.0</p>
+    </div>
+    <div style="text-align:right;">
+      <p style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);letter-spacing:.1em;margin:0;">Flask · SQLAlchemy · PostgreSQL</p>
+      <p style="font-family:'DM Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:.1em;margin:.25rem 0 0;">ISTITUTO TECNICO · 2025</p>
+    </div>
+  </div>
+
+</div><!-- /doc -->
+
+</body>
+</html>
